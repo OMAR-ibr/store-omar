@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart - Omar Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- header start -->
+    <header class="navbar">
+        <a href="index.html" class="navbar-brand">&#9889; OMAR<span>STORE</span></a>
+        <!-- nav start -->
+        <nav class="navbar-nav">
+            <a href="products.html">All Products</a>
+            <a href="orders.html">Orders</a>
+        </nav>
+        <!-- nav end -->
+        <div class="navbar-search">
+            <span class="search-icon">&#128269;</span>
+            <input id="nav-search" type="text" placeholder="Search products...">
+            <div id="search-dropdown" class="search-dropdown"></div>
+        </div>
+        <a href="cart.html" class="cart-btn">&#128722;<span id="cart-badge" class="cart-badge">0</span></a>
+    </header>
+    <!-- header end -->
+
+    <!-- cart-layout start -->
+    <div class="cart-layout">
+        <div class="page-title">Shopping Cart</div>
+        <div id="cart-content">
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Total</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:16px">
+                                <img class="cart-item-img" src="images/iphone-15-pro.png" alt="iPhone 15 Pro">
+                                <div>
+                                    <div class="cart-item-name">iPhone 15 Pro</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>$999.00</td>
+                        <td>
+                            <div class="cart-qty-control">
+                                <button class="cart-qty-btn" onclick="updateQty(1, 0)">&#8722;</button>
+                                <span class="cart-qty-val">1</span>
+                                <button class="cart-qty-btn" onclick="updateQty(1, 2)">+</button>
+                            </div>
+                        </td>
+                        <td><strong>$999.00</strong></td>
+                        <td><button class="remove-btn" onclick="removeItem(1)">&#128465;</button></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:16px">
+                                <img class="cart-item-img" src="images/sony-headphones.jpg" alt="Sony WH-1000XM5">
+                                <div>
+                                    <div class="cart-item-name">Sony WH-1000XM5</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>$349.00</td>
+                        <td>
+                            <div class="cart-qty-control">
+                                <button class="cart-qty-btn" onclick="updateQty(6, 0)">&#8722;</button>
+                                <span class="cart-qty-val">1</span>
+                                <button class="cart-qty-btn" onclick="updateQty(6, 2)">+</button>
+                            </div>
+                        </td>
+                        <td><strong>$349.00</strong></td>
+                        <td><button class="remove-btn" onclick="removeItem(6)">&#128465;</button></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
+                <div class="checkout-form">
+                    <div class="form-title">Checkout</div>
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="customer-name" class="form-input" placeholder="Omar Abdullah">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="customer-email" class="form-input" placeholder="omar@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Shipping Address</label>
+                        <textarea id="shipping-address" class="form-input" rows="3" placeholder="123 Main St, City, Country"></textarea>
+                    </div>
+                    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px" onclick="placeOrder()">Place Order</button>
+                </div>
+                <div>
+                    <div class="cart-summary">
+                        <div class="cart-summary-row"><span>Subtotal</span><span>$1348.00</span></div>
+                        <div class="cart-summary-row"><span>Shipping</span><span style="color:var(--green)">Free</span></div>
+                        <div class="cart-summary-total"><span>Total</span><span style="color:var(--primary)">$1348.00</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- cart-layout end -->
+
+    <!--footer start  -->
+    <footer>
+        <div class="footer-bottom">&copy; 2025 Omar Store. All rights reserved.</div>
+    </footer>
+    <!--footer end  -->
+
+    <!-- js start -->
+
+    <script src="js/main.js"></script>
+    <script>
+        let cartData = null;
+
+        async function loadCart() {
+            try {
+                cartData = await apiFetch(`cart.php?session_id=${getSessionId()}`);
+                if (cartData && cartData.items.length > 0) {
+                    renderCart();
+                }
+            } catch (e) {
+                console.warn('API not available, using static content');
+            }
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-content');
+            if (!cartData || cartData.items.length === 0) {
+                container.innerHTML = `<div class="empty-state"><h2>Your cart is empty</h2><p>Browse our products and add something you like.</p><a href="products.html" class="btn btn-primary">Shop Now</a></div>`;
+                return;
+            }
+            container.innerHTML = `
+        <table class="cart-table">
+          <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th><th></th></tr></thead>
+          <tbody>
+            ${cartData.items.map(item => `
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:16px">
+                    <img class="cart-item-img" src="${item.image_url || 'https://placehold.co/72'}" alt="${item.name}">
+                    <div>
+                      <div class="cart-item-name">${item.name}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>${formatPrice(item.price)}</td>
+                <td>
+                  <div class="cart-qty-control">
+                    <button class="cart-qty-btn" onclick="updateQty(${item.product_id}, ${item.quantity - 1})">&#8722;</button>
+                    <span class="cart-qty-val">${item.quantity}</span>
+                    <button class="cart-qty-btn" onclick="updateQty(${item.product_id}, ${item.quantity + 1})">+</button>
+                  </div>
+                </td>
+                <td><strong>${formatPrice(item.price * item.quantity)}</strong></td>
+                <td><button class="remove-btn" onclick="removeItem(${item.product_id})">&#128465;</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
+          <div class="checkout-form">
+            <div class="form-title">Checkout</div>
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input type="text" id="customer-name" class="form-input" placeholder="Omar Abdullah">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" id="customer-email" class="form-input" placeholder="omar@example.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Shipping Address</label>
+              <textarea id="shipping-address" class="form-input" rows="3" placeholder="123 Main St, City, Country"></textarea>
+            </div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px" onclick="placeOrder()">Place Order</button>
+          </div>
+          <div>
+            <div class="cart-summary">
+              <div class="cart-summary-row"><span>Subtotal</span><span>${formatPrice(cartData.total)}</span></div>
+              <div class="cart-summary-row"><span>Shipping</span><span style="color:var(--green)">Free</span></div>
+              <div class="cart-summary-total"><span>Total</span><span style="color:var(--primary)">${formatPrice(cartData.total)}</span></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function updateQty(productId, qty) {
+      cartData = await apiFetch('cart.php', { method: 'PUT', body: JSON.stringify({ session_id: getSessionId(), product_id: productId, quantity: qty }) });
+      updateCartBadge(cartData.item_count);
+      renderCart();
+    }
+
+    async function removeItem(productId) {
+      cartData = await apiFetch('cart.php', { method: 'DELETE', body: JSON.stringify({ session_id: getSessionId(), product_id: productId }) });
+      updateCartBadge(cartData.item_count);
+      renderCart();
+    }
+
+    async function placeOrder() {
+      const name = document.getElementById('customer-name').value.trim();
+      const email = document.getElementById('customer-email').value.trim();
+      const address = document.getElementById('shipping-address').value.trim();
+      if (!name || !email || !address) { toast('Please fill in all fields'); return; }
+      try {
+        const order = await apiFetch('orders.php', { method: 'POST', body: JSON.stringify({ session_id: getSessionId(), customer_name: name, customer_email: email, shipping_address: address }) });
+        updateCartBadge(0);
+        window.location = `orders.html?new=${order.id}`;
+      } catch(e) { toast('Failed to place order'); }
+    }
+
+    loadCart();
+    </script>
+    <!-- js end -->
+</body>
+
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product - Omar Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- header start -->
+    <header class="navbar">
+        <a href="index.html" class="navbar-brand">&#9889; OMAR<span>STORE</span></a>
+        <!-- nav start -->
+        <nav class="navbar-nav">
+            <a href="products.html">All Products</a>
+            <a href="orders.html">Orders</a>
+        </nav>
+        <!-- nav end -->
+        <div class="navbar-search">
+            <span class="search-icon">&#128269;</span>
+            <input id="nav-search" type="text" placeholder="Search products...">
+            <div id="search-dropdown" class="search-dropdown"></div>
+        </div>
+        <a href="cart.html" class="cart-btn">&#128722;<span id="cart-badge" class="cart-badge">0</span></a>
+    </header>
+    <!-- header end -->
+
+    <!-- product-container start -->
+    <div id="product-container" style="padding:40px 24px;max-width:1100px;margin:0 auto">
+        <a href="products.html" style="color:var(--muted);font-size:14px;display:inline-flex;align-items:center;gap:6px;margin-bottom:32px">&#8592; Back to Products</a>
+        <div class="product-detail">
+            <div class="product-detail-img">
+                <img src="images/iphone-15-pro.png" alt="iPhone 15 Pro">
+            </div>
+            <div class="product-detail-info">
+                <div class="product-detail-brand">Apple</div>
+                <h1 class="product-detail-name">iPhone 15 Pro</h1>
+                <div class="product-detail-rating"><span class="stars">★★★★★</span> 4.8 &bull; 2341 reviews</div>
+                <div class="product-detail-price">$999.00</div>
+                <div class="product-detail-original">$1099.00 <span style="color:var(--red);font-size:14px">-9%</span></div>
+                <div class="product-detail-desc">The most powerful iPhone ever with titanium design and A17 Pro chip. Experience next-level performance and stunning photography with the advanced camera system.</div>
+                <div class="stock-indicator in-stock">
+                    &#10003; In Stock (42 available)
+                </div>
+                <div class="qty-row">
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="changeQty(-1)">&#8722;</button>
+                        <span class="qty-val" id="qty-display">1</span>
+                        <button class="qty-btn" onclick="changeQty(1)">+</button>
+                    </div>
+                    <button class="add-to-cart-big" onclick="doAddToCart(1)">Add to Cart</button>
+                </div>
+                <div style="margin-top:12px"><span class="product-badge badge-bestseller">Bestseller</span></div>
+            </div>
+        </div>
+    </div>
+    <!-- product-container end -->
+    <!-- footer start -->
+    <footer>
+        <div class="footer-bottom">&copy; 2025 Omar Store. All rights reserved.</div>
+    </footer>
+    <!-- footer end -->
+
+    <!-- js start -->
+
+    <script src="js/main.js"></script>
+    <script>
+        let qty = 1;
+        async function loadProduct() {
+            const id = new URLSearchParams(location.search).get('id');
+            if (!id) return;
+            try {
+                const all = await apiFetch('products.php');
+                const p = all.find(x => x.id == id);
+                if (!p) return;
+
+                document.title = `${p.name} - Omar Store`;
+                const discount = p.original_price ? Math.round((1 - p.price / p.original_price) * 100) : 0;
+
+                // Local image mapping
+                let img = p.image_url;
+                if (!img || img.startsWith('http')) {
+                    const name = p.name.toLowerCase();
+                    if (name.includes('iphone')) img = 'images/iphone-15-pro.png';
+                    else if (name.includes('samsung')) img = 'images/samsung-s24-ultra.jpg';
+                    else if (name.includes('macbook')) img = 'images/macbook-pro.jpg';
+                    else if (name.includes('dell')) img = 'images/dell-xps.jpg';
+                    else if (name.includes('sony') && name.includes('wh')) img = 'images/sony-headphones.jpg';
+                    else if (name.includes('airpods')) img = 'images/airpods-pro.jpg';
+                    else if (name.includes('sony') && name.includes('alpha')) img = 'images/sony-camera.jpg';
+                    else if (name.includes('playstation') || name.includes('ps5')) img = 'images/ps5.jpg';
+                    else img = 'images/iphone-15-pro.png';
+                }
+
+                document.getElementById('product-container').innerHTML = `
+          <a href="products.html" style="color:var(--muted);font-size:14px;display:inline-flex;align-items:center;gap:6px;margin-bottom:32px">&#8592; Back to Products</a>
+          <div class="product-detail">
+            <div class="product-detail-img">
+              <img src="${img}" alt="${p.name}">
+            </div>
+            <div class="product-detail-info">
+              ${p.brand ? `<div class="product-detail-brand">${p.brand}</div>` : ''}
+              <h1 class="product-detail-name">${p.name}</h1>
+              ${p.rating ? `<div class="product-detail-rating"><span class="stars">${renderStars(p.rating)}</span> ${p.rating} &bull; ${p.review_count} reviews</div>` : ''}
+              <div class="product-detail-price">${formatPrice(p.price)}</div>
+              ${p.original_price ? `<div class="product-detail-original">${formatPrice(p.original_price)} <span style="color:var(--red);font-size:14px">-${discount}%</span></div>` : ''}
+              ${p.description ? `<div class="product-detail-desc">${p.description}</div>` : ''}
+              <div class="stock-indicator ${p.stock > 0 ? 'in-stock' : 'out-of-stock-text'}">
+                ${p.stock > 0 ? '&#10003; In Stock (' + p.stock + ' available)' : '&#10007; Out of Stock'}
+              </div>
+              ${p.stock > 0 ? `
+              <div class="qty-row">
+                <div class="qty-control">
+                  <button class="qty-btn" onclick="changeQty(-1)">&#8722;</button>
+                  <span class="qty-val" id="qty-display">1</span>
+                  <button class="qty-btn" onclick="changeQty(1)">+</button>
+                </div>
+                <button class="add-to-cart-big" onclick="doAddToCart(${p.id})">Add to Cart</button>
+              </div>` : ''}
+              ${p.badge ? `<div style="margin-top:12px">${badgeHtml(p.badge)}</div>` : ''}
+            </div>
+          </div>`;
+      } catch(e) { console.error(e); }
+    }
+
+    function changeQty(delta) {
+      qty = Math.max(1, qty + delta);
+      document.getElementById('qty-display').textContent = qty;
+    }
+    async function doAddToCart(id) {
+      await addToCart(id, qty);
+    }
+    loadProduct();
+    </script>
+</body>
+
+</html>

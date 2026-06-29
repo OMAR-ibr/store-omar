@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders - Omar Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- header start -->
+    <header class="navbar">
+        <a href="index.html" class="navbar-brand">&#9889; OMAR<span>STORE</span></a>
+        <!-- nav start -->
+        <nav class="navbar-nav">
+            <a href="products.html">All Products</a>
+            <a href="orders.html" class="active">Orders</a>
+        </nav>
+        <!-- nav end -->
+        <div class="navbar-search">
+            <span class="search-icon">&#128269;</span>
+            <input id="nav-search" type="text" placeholder="Search products...">
+            <div id="search-dropdown" class="search-dropdown"></div>
+        </div>
+        <a href="cart.html" class="cart-btn">&#128722;<span id="cart-badge" class="cart-badge">0</span></a>
+    </header>
+    <!-- header end -->
+
+    <!-- orders-layout start -->
+    <div class="orders-layout">
+        <div class="page-title">Order History</div>
+        <div class="page-sub">All your past purchases</div>
+        <div id="orders-content">
+            <div class="order-card">
+                <div class="order-header">
+                    <div>
+                        <div class="order-id">Order #1001</div>
+                        <div style="font-size:13px;color:var(--muted);margin-top:2px">June 25, 2026</div>
+                    </div>
+                    <span class="order-status">Confirmed</span>
+                </div>
+                <div class="order-items-list">
+                    <div class="order-item-thumb">
+                        <img src="images/iphone-15-pro.png" alt="iPhone 15 Pro">
+                        <div>
+                            <div style="font-size:13px;font-weight:600">iPhone 15 Pro</div>
+                            <div style="font-size:12px;color:var(--muted)">x1 &bull; $999.00</div>
+                        </div>
+                    </div>
+                    <div class="order-item-thumb">
+                        <img src="images/airpods-pro.jpg" alt="AirPods Pro">
+                        <div>
+                            <div style="font-size:13px;font-weight:600">Apple AirPods Pro (2nd Gen)</div>
+                            <div style="font-size:12px;color:var(--muted)">x1 &bull; $249.00</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-total">$1248.00</div>
+            </div>
+        </div>
+    </div>
+    <!-- orders-layout end -->
+
+
+    <!-- footer start -->
+    <footer>
+        <div class="footer-bottom">&copy; 2025 Omar Store. All rights reserved.</div>
+    </footer>
+    <!-- footer end -->
+
+
+    <!-- js start -->
+    <script src="js/main.js"></script>
+    <script>
+        const newOrderId = new URLSearchParams(location.search).get('new');
+        if (newOrderId) toast(`Order #${newOrderId} placed successfully!`);
+
+        async function loadOrders() {
+            try {
+                const orders = await apiFetch('orders.php');
+                const container = document.getElementById('orders-content');
+                if (orders && orders.length > 0) {
+                    container.innerHTML = orders.map(o => `
+        <div class="order-card">
+          <div class="order-header">
+            <div>
+              <div class="order-id">Order #${o.id}</div>
+              <div style="font-size:13px;color:var(--muted);margin-top:2px">${new Date(o.created_at).toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'})}</div>
+            </div>
+            <span class="order-status">${o.status}</span>
+          </div>
+          <div class="order-items-list">
+            ${o.items.map(item => `
+              <div class="order-item-thumb">
+                <img src="${item.image_url || 'images/iphone-15-pro.png'}" alt="${item.name}">
+                <div>
+                  <div style="font-size:13px;font-weight:600">${item.name}</div>
+                  <div style="font-size:12px;color:var(--muted)">x${item.quantity} &bull; $${parseFloat(item.price).toFixed(2)}</div>
+                </div>
+              </div>`).join('')}
+          </div>
+          <div class="order-total">$${parseFloat(o.total).toFixed(2)}</div>
+        </div>`).join('');
+                }
+            } catch (e) {
+                console.warn('API not available, using static content');
+            }
+        }
+        loadOrders();
+    </script>
+</body>
+
+</html>

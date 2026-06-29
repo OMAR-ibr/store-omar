@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omar Store - The Future of Technology</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!--header start  -->
+    <header class="navbar">
+        <a href="index.html" class="navbar-brand">&#9889; OMAR<span>STORE</span></a>
+        <nav class="navbar-nav">
+            <a href="products.html">All Products</a>
+            <a href="orders.html">Orders</a>
+        </nav>
+        <div class="navbar-search">
+            <span class="search-icon">&#128269;</span>
+            <input id="nav-search" type="text" placeholder="Search products...">
+            <div id="search-dropdown" class="search-dropdown"></div>
+        </div>
+        <a href="cart.html" class="cart-btn">
+      &#128722;
+      <span id="cart-badge" class="cart-badge">0</span>
+    </a>
+    </header>
+    <!--header end  -->
+
+    <!--hero start  -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-label">&#9889; NEW ARRIVALS 2026</div>
+            <h1>The Future of <span class="accent">Technology</span><br>Is Here.</h1>
+            <p>Discover premium electronics, from high-fidelity audio to next-gen computing. Curated for enthusiasts who demand the best.</p>
+            <div class="hero-btns">
+                <a href="products.html" class="btn btn-primary">Shop All Products &#8594;</a>
+                <a href="products.html?category=audio" class="btn btn-outline">Explore Audio</a>
+            </div>
+        </div>
+    </section>
+
+    <!--hero end  -->
+
+    <!--section start  -->
+
+    <div class="section">
+        <div class="section-title">Featured <span>Products</span></div>
+        <div id="featured-grid" class="product-grid">
+            <!-- iPhone 15 Pro -->
+            <div class="product-card" onclick="window.location='product.html?id=1'">
+                <div class="product-card-img">
+                    <img src="images/iphone-15-pro.png" alt="iPhone 15 Pro" loading="lazy">
+                    <span class="product-badge badge-bestseller">Bestseller</span>
+                </div>
+                <div class="product-card-body">
+                    <div class="product-brand">Apple</div>
+                    <div class="product-name">iPhone 15 Pro</div>
+                    <div class="product-rating"><span class="stars">★★★★★</span>4.8 (2341)</div>
+                    <div class="product-price">
+                        <span class="price-current">$999.00</span>
+                        <span class="price-original">$1099.00</span>
+                    </div>
+                    <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart(1)">Add to Cart</button>
+                </div>
+            </div>
+            <!-- Samsung S24 Ultra -->
+            <div class="product-card" onclick="window.location='product.html?id=2'">
+                <div class="product-card-img">
+                    <img src="images/samsung-s24-ultra.jpg" alt="Samsung S24 Ultra" loading="lazy">
+                    <span class="product-badge badge-new">New</span>
+                </div>
+                <div class="product-card-body">
+                    <div class="product-brand">Samsung</div>
+                    <div class="product-name">Samsung Galaxy S24 Ultra</div>
+                    <div class="product-rating"><span class="stars">★★★★½</span>4.7 (1892)</div>
+                    <div class="product-price">
+                        <span class="price-current">$1199.00</span>
+                    </div>
+                    <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart(2)">Add to Cart</button>
+                </div>
+            </div>
+            <!-- MacBook Pro -->
+            <div class="product-card" onclick="window.location='product.html?id=4'">
+                <div class="product-card-img">
+                    <img src="images/macbook-pro.jpg" alt="MacBook Pro" loading="lazy">
+                    <span class="product-badge badge-bestseller">Bestseller</span>
+                </div>
+                <div class="product-card-body">
+                    <div class="product-brand">Apple</div>
+                    <div class="product-name">MacBook Pro 16" M3</div>
+                    <div class="product-rating"><span class="stars">★★★★★</span>4.9 (3102)</div>
+                    <div class="product-price">
+                        <span class="price-current">$2499.00</span>
+                        <span class="price-original">$2799.00</span>
+                    </div>
+                    <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart(4)">Add to Cart</button>
+                </div>
+            </div>
+            <!-- Dell XPS 15 -->
+            <div class="product-card" onclick="window.location='product.html?id=5'">
+                <div class="product-card-img">
+                    <img src="images/dell-xps.jpg" alt="Dell XPS 15" loading="lazy">
+                </div>
+                <div class="product-card-body">
+                    <div class="product-brand">Dell</div>
+                    <div class="product-name">Dell XPS 15</div>
+                    <div class="product-rating"><span class="stars">★★★★½</span>4.6 (1234)</div>
+                    <div class="product-price">
+                        <span class="price-current">$1799.00</span>
+                    </div>
+                    <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart(5)">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section" style="background: var(--bg2); max-width:100%; padding: 60px 24px;">
+        <div class="container">
+            <div class="section-title">Shop by <span>Category</span></div>
+            <div id="category-grid" class="category-grid">
+                <div class="category-card" onclick="window.location='products.html?category_id=1'">
+                    <img src="images/iphone-15-pro.png" alt="Smartphones">
+                    <div class="category-name">Smartphones</div>
+                    <div class="category-count">3 products</div>
+                </div>
+                <div class="category-card" onclick="window.location='products.html?category_id=2'">
+                    <img src="images/macbook-pro.jpg" alt="Laptops">
+                    <div class="category-name">Laptops</div>
+                    <div class="category-count">3 products</div>
+                </div>
+                <div class="category-card" onclick="window.location='products.html?category_id=3'">
+                    <img src="images/sony-headphones.jpg" alt="Audio">
+                    <div class="category-name">Audio</div>
+                    <div class="category-count">3 products</div>
+                </div>
+                <div class="category-card" onclick="window.location='products.html?category_id=4'">
+                    <img src="images/sony-camera.jpg" alt="Cameras">
+                    <div class="category-name">Cameras</div>
+                    <div class="category-count">1 products</div>
+                </div>
+                <div class="category-card" onclick="window.location='products.html?category_id=5'">
+                    <img src="images/ps5.jpg" alt="Gaming">
+                    <div class="category-name">Gaming</div>
+                    <div class="category-count">3 products</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--section end  -->
+
+    <!--footer start  -->
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <div class="footer-brand">&#9889; OMAR STORE</div>
+                <div class="footer-desc">The premier destination for high-end electronics and the latest tech gadgets.</div>
+            </div>
+            <div class="footer-col">
+                <h4>Shop</h4>
+                <a href="products.html">All Products</a>
+                <a href="products.html?featured=1">Featured</a>
+                <a href="orders.html">My Orders</a>
+            </div>
+            <div class="footer-col">
+                <h4>Support</h4>
+                <a href="#">Shipping Info</a>
+                <a href="#">Returns</a>
+                <a href="#">Contact Us</a>
+            </div>
+        </div>
+        <div class="footer-bottom">&copy; 2025 Omar Store. All rights reserved.</div>
+    </footer>
+    <!--footer end  -->
+
+
+    <!-- js  start -->
+    <script src="js/main.js"></script>
+    <script>
+        async function loadHome() {
+            try {
+                const [featured, categories] = await Promise.all([
+                    apiFetch('products.php?featured=1'),
+                    apiFetch('categories.php')
+                ]);
+                if (featured && featured.length > 0) {
+                    document.getElementById('featured-grid').innerHTML = featured.map(productCardHtml).join('');
+                }
+                if (categories && categories.length > 0) {
+                    document.getElementById('category-grid').innerHTML = categories.map(c => `
+          <div class="category-card" onclick="window.location='products.html?category_id=${c.id}'">
+            <img src="${c.image_url || 'images/iphone-15-pro.png'}" alt="${c.name}">
+            <div class="category-name">${c.name}</div>
+            <div class="category-count">${c.product_count} products</div>
+          </div>`).join('');
+                }
+            } catch (e) {
+                console.warn('API not available, using static content');
+            }
+        }
+        loadHome();
+    </script>
+
+</body>
+
+</html>
