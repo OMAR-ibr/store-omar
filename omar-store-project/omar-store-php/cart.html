@@ -219,7 +219,10 @@
         const order = await apiFetch('orders.php', { method: 'POST', body: JSON.stringify({ session_id: getSessionId(), customer_name: name, customer_email: email, shipping_address: address }) });
         updateCartBadge(0);
         window.location = `orders.html?new=${order.id}`;
-      } catch(e) { toast('Failed to place order'); }
+      } catch (e) {
+        console.error('placeOrder failed:', e);
+        toast(e.message || 'Failed to place order', 'error');
+      }
     }
 
     loadCart();

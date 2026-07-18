@@ -54,4 +54,6 @@ if ($method === 'GET') {
         ];
     }
     echo json_encode($products);
+} else {
+    send_error(405, 'Method not allowed');
 }

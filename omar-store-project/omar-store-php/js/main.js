@@ -12,7 +12,14 @@ function getSessionId() {
 // API helpers
 async function apiFetch(path, options = {}) {
   const res = await fetch(`${API}/${path}`, { headers: { 'Content-Type': 'application/json' }, ...options });
-  if (!res.ok) throw new Error(await res.text());
+  if (!res.ok) {
+    const body = await res.text();
+    let message = body;
+    try { message = JSON.parse(body).error || message; } catch { /* body was not JSON */ }
+    const err = new Error(message || `Request failed with status ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
   if (res.status === 204) return null;
   return res.json();
 }
@@ -101,7 +108,11 @@ async function addToCart(productId, qty = 1) {
     updateCartBadge(cart.item_count);
     toast('Added to cart!');
     return cart;
-  } catch(e) { toast('Failed to add to cart'); }
+  } catch (e) {
+    console.error('addToCart failed:', e);
+    toast(e.message || 'Failed to add to cart', 'error');
+    throw e;
+  }
 }
 
 // Update cart badge
@@ -110,7 +121,10 @@ async function updateCartBadge(count) {
     try {
       const cart = await apiFetch(`cart.php?session_id=${getSessionId()}`);
       count = cart.item_count;
-    } catch { count = 0; }
+    } catch (e) {
+      console.error('Failed to load cart count:', e);
+      count = 0;
+    }
   }
   const badge = document.getElementById('cart-badge');
   if (badge) {
@@ -144,7 +158,11 @@ function initSearch() {
           </div>`).join('') +
           (top.length ? `<div class="search-all" onclick="window.location='products.html?search=${encodeURIComponent(q)}'">&#128269; See all results for "${q}"</div>` : '<div class="search-all">No products found</div>');
         dropdown.classList.add('show');
-      } catch {}
+      } catch (e) {
+        console.error('Search failed:', e);
+        dropdown.innerHTML = '<div class="search-all">Search is unavailable right now</div>';
+        dropdown.classList.add('show');
+      }
     }, 300);
   });
 
