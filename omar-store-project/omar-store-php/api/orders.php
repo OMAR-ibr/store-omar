@@ -10,7 +10,7 @@ if ($method === 'GET') {
         $stmt->bind_param('i', $_GET['id']);
         $stmt->execute();
         $order = $stmt->get_result()->fetch_assoc();
-        if (!$order) { http_response_code(404); echo json_encode(['error'=>'Not found']); exit(); }
+        if (!$order) { send_error(404, 'Not found'); }
         $items_stmt = $conn->prepare('SELECT * FROM order_items WHERE order_id = ?');
         $items_stmt->bind_param('i', $order['id']);
         $items_stmt->execute();
@@ -30,41 +30,57 @@ if ($method === 'GET') {
         echo json_encode($orders);
     }
 } elseif ($method === 'POST') {
-    $session_id = $input['session_id'] ?? '';
-    $customer_name = $input['customer_name'] ?? '';
-    $customer_email = $input['customer_email'] ?? '';
-    $shipping_address = $input['shipping_address'] ?? '';
+    $session_id = trim($input['session_id'] ?? '');
+    $customer_name = trim($input['customer_name'] ?? '');
+    $customer_email = trim($input['customer_email'] ?? '');
+    $shipping_address = trim($input['shipping_address'] ?? '');
+
+    if ($session_id === '') { send_error(400, 'session_id required'); }
+    if ($customer_name === '') { send_error(400, 'customer_name required'); }
+    if (!filter_var($customer_email, FILTER_VALIDATE_EMAIL)) { send_error(400, 'A valid customer_email is required'); }
+    if ($shipping_address === '') { send_error(400, 'shipping_address required'); }
 
     $cart_stmt = $conn->prepare('SELECT id FROM carts WHERE session_id = ?');
     $cart_stmt->bind_param('s', $session_id);
     $cart_stmt->execute();
     $cart = $cart_stmt->get_result()->fetch_assoc();
-    if (!$cart) { http_response_code(400); echo json_encode(['error'=>'Cart not found']); exit(); }
+    if (!$cart) { send_error(400, 'Cart not found'); }
 
     $items_stmt = $conn->prepare('SELECT ci.quantity, p.id, p.name, p.price, p.image_url FROM cart_items ci JOIN products p ON ci.product_id = p.id WHERE ci.cart_id = ?');
     $items_stmt->bind_param('i', $cart['id']);
     $items_stmt->execute();
     $cart_items = $items_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
-    if (!$cart_items) { http_response_code(400); echo json_encode(['error'=>'Cart is empty']); exit(); }
+    if (!$cart_items) { send_error(400, 'Cart is empty'); }
 
     $total = array_sum(array_map(fn($i) => $i['price'] * $i['quantity'], $cart_items));
 
-    $order_stmt = $conn->prepare('INSERT INTO orders (total, customer_name, customer_email, shipping_address) VALUES (?, ?, ?, ?)');
-    $order_stmt->bind_param('dsss', $total, $customer_name, $customer_email, $shipping_address);
-    $order_stmt->execute();
-    $order_id = $conn->insert_id;
+    // Persist the order, its items, and the cart clearing atomically so a failure
+    // partway through cannot leave a half-written order behind.
+    $conn->begin_transaction();
+    try {
+        $order_stmt = $conn->prepare('INSERT INTO orders (total, customer_name, customer_email, shipping_address) VALUES (?, ?, ?, ?)');
+        $order_stmt->bind_param('dsss', $total, $customer_name, $customer_email, $shipping_address);
+        $order_stmt->execute();
+        $order_id = $conn->insert_id;
 
-    foreach ($cart_items as $item) {
         $item_stmt = $conn->prepare('INSERT INTO order_items (order_id, product_id, name, price, quantity, image_url) VALUES (?, ?, ?, ?, ?, ?)');
-        $item_stmt->bind_param('iisdis', $order_id, $item['id'], $item['name'], $item['price'], $item['quantity'], $item['image_url']);
-        $item_stmt->execute();
-    }
+        foreach ($cart_items as $item) {
+            $item_stmt->bind_param('iisdis', $order_id, $item['id'], $item['name'], $item['price'], $item['quantity'], $item['image_url']);
+            $item_stmt->execute();
+        }
 
-    $conn->prepare('DELETE FROM cart_items WHERE cart_id = ?')->execute() || $conn->prepare('DELETE FROM cart_items WHERE cart_id = ?')->bind_param('i', $cart['id']);
-    $del = $conn->prepare('DELETE FROM cart_items WHERE cart_id = ?');
-    $del->bind_param('i', $cart['id']);
-    $del->execute();
+        $del = $conn->prepare('DELETE FROM cart_items WHERE cart_id = ?');
+        $del->bind_param('i', $cart['id']);
+        $del->execute();
+
+        $conn->commit();
+    } catch (\Throwable $e) {
+        $conn->rollback();
+        throw $e;
+    }
 
     http_response_code(201);
     echo json_encode(['id'=>$order_id,'status'=>'confirmed','total'=>$total,'customer_name'=>$customer_name,'customer_email'=>$customer_email,'shipping_address'=>$shipping_address,'items'=>$cart_items]);
+} else {
+    send_error(405, 'Method not allowed');
 }

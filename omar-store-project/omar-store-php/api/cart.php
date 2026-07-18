@@ -6,7 +6,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 $input = json_decode(file_get_contents('php://input'), true) ?? [];
 $session_id = $_GET['session_id'] ?? $input['session_id'] ?? '';
 
-if (!$session_id) { http_response_code(400); echo json_encode(['error' => 'session_id required']); exit(); }
+if (!$session_id) { send_error(400, 'session_id required'); }
 
 function getOrCreateCart($conn, $session_id) {
     $stmt = $conn->prepare('SELECT id FROM carts WHERE session_id = ?');
@@ -43,6 +43,16 @@ if ($method === 'GET') {
 } elseif ($method === 'POST') {
     $product_id = (int)($input['product_id'] ?? 0);
     $quantity = (int)($input['quantity'] ?? 1);
+    if ($product_id <= 0) { send_error(400, 'A valid product_id is required'); }
+    if ($quantity <= 0) { send_error(400, 'quantity must be greater than 0'); }
+
+    // Verify the product exists before inserting so we return a clear 404 instead of
+    // surfacing a foreign-key violation as an opaque 500.
+    $prod = $conn->prepare('SELECT id FROM products WHERE id = ?');
+    $prod->bind_param('i', $product_id);
+    $prod->execute();
+    if (!$prod->get_result()->fetch_assoc()) { send_error(404, 'Product not found'); }
+
     $check = $conn->prepare('SELECT id, quantity FROM cart_items WHERE cart_id = ? AND product_id = ?');
     $check->bind_param('ii', $cart_id, $product_id);
     $check->execute();
@@ -77,4 +87,6 @@ if ($method === 'GET') {
     $del->bind_param('ii', $cart_id, $product_id);
     $del->execute();
     echo json_encode(getCart($conn, $session_id, $cart_id));
+} else {
+    send_error(405, 'Method not allowed');
 }
