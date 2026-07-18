@@ -163,3 +163,19 @@ document.addEventListener('DOMContentLoaded', () => {
   initSearch();
   updateCartBadge();
 });
+
+// Export for testing environments (Node/Jest). No-op in the browser.
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    getSessionId,
+    apiFetch,
+    toast,
+    renderStars,
+    formatPrice,
+    badgeHtml,
+    productCardHtml,
+    addToCart,
+    updateCartBadge,
+    initSearch,
+  };
+}
