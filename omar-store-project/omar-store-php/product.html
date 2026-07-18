@@ -12,21 +12,7 @@
 
 <body>
     <!-- header start -->
-    <header class="navbar">
-        <a href="index.html" class="navbar-brand">&#9889; OMAR<span>STORE</span></a>
-        <!-- nav start -->
-        <nav class="navbar-nav">
-            <a href="products.html">All Products</a>
-            <a href="orders.html">Orders</a>
-        </nav>
-        <!-- nav end -->
-        <div class="navbar-search">
-            <span class="search-icon">&#128269;</span>
-            <input id="nav-search" type="text" placeholder="Search products...">
-            <div id="search-dropdown" class="search-dropdown"></div>
-        </div>
-        <a href="cart.html" class="cart-btn">&#128722;<span id="cart-badge" class="cart-badge">0</span></a>
-    </header>
+    <div id="site-header"></div>
     <!-- header end -->
 
     <!-- product-container start -->
@@ -60,9 +46,7 @@
     </div>
     <!-- product-container end -->
     <!-- footer start -->
-    <footer>
-        <div class="footer-bottom">&copy; 2025 Omar Store. All rights reserved.</div>
-    </footer>
+    <div id="site-footer"></div>
     <!-- footer end -->
 
     <!-- js start -->
@@ -80,21 +64,7 @@
 
                 document.title = `${p.name} - Omar Store`;
                 const discount = p.original_price ? Math.round((1 - p.price / p.original_price) * 100) : 0;
-
-                // Local image mapping
-                let img = p.image_url;
-                if (!img || img.startsWith('http')) {
-                    const name = p.name.toLowerCase();
-                    if (name.includes('iphone')) img = 'images/iphone-15-pro.png';
-                    else if (name.includes('samsung')) img = 'images/samsung-s24-ultra.jpg';
-                    else if (name.includes('macbook')) img = 'images/macbook-pro.jpg';
-                    else if (name.includes('dell')) img = 'images/dell-xps.jpg';
-                    else if (name.includes('sony') && name.includes('wh')) img = 'images/sony-headphones.jpg';
-                    else if (name.includes('airpods')) img = 'images/airpods-pro.jpg';
-                    else if (name.includes('sony') && name.includes('alpha')) img = 'images/sony-camera.jpg';
-                    else if (name.includes('playstation') || name.includes('ps5')) img = 'images/ps5.jpg';
-                    else img = 'images/iphone-15-pro.png';
-                }
+                const img = resolveProductImage(p);
 
                 document.getElementById('product-container').innerHTML = `
           <a href="products.html" style="color:var(--muted);font-size:14px;display:inline-flex;align-items:center;gap:6px;margin-bottom:32px">&#8592; Back to Products</a>

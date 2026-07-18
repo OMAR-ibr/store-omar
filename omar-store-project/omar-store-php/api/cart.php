@@ -6,17 +6,14 @@ $method = $_SERVER['REQUEST_METHOD'];
 $input = json_decode(file_get_contents('php://input'), true) ?? [];
 $session_id = $_GET['session_id'] ?? $input['session_id'] ?? '';
 
-if (!$session_id) { http_response_code(400); echo json_encode(['error' => 'session_id required']); exit(); }
+if (!$session_id) { json_error('session_id required'); }
 
 function getOrCreateCart($conn, $session_id) {
-    $stmt = $conn->prepare('SELECT id FROM carts WHERE session_id = ?');
+    $cart_id = find_cart_id($conn, $session_id);
+    if ($cart_id !== null) return $cart_id;
+    $stmt = $conn->prepare('INSERT INTO carts (session_id) VALUES (?)');
     $stmt->bind_param('s', $session_id);
     $stmt->execute();
-    $row = $stmt->get_result()->fetch_assoc();
-    if ($row) return $row['id'];
-    $stmt2 = $conn->prepare('INSERT INTO carts (session_id) VALUES (?)');
-    $stmt2->bind_param('s', $session_id);
-    $stmt2->execute();
     return $conn->insert_id;
 }
 

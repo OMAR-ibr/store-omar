@@ -10,7 +10,7 @@ if ($method === 'GET') {
         $stmt->bind_param('i', $_GET['id']);
         $stmt->execute();
         $order = $stmt->get_result()->fetch_assoc();
-        if (!$order) { http_response_code(404); echo json_encode(['error'=>'Not found']); exit(); }
+        if (!$order) { json_error('Not found', 404); }
         $items_stmt = $conn->prepare('SELECT * FROM order_items WHERE order_id = ?');
         $items_stmt->bind_param('i', $order['id']);
         $items_stmt->execute();
@@ -35,17 +35,14 @@ if ($method === 'GET') {
     $customer_email = $input['customer_email'] ?? '';
     $shipping_address = $input['shipping_address'] ?? '';
 
-    $cart_stmt = $conn->prepare('SELECT id FROM carts WHERE session_id = ?');
-    $cart_stmt->bind_param('s', $session_id);
-    $cart_stmt->execute();
-    $cart = $cart_stmt->get_result()->fetch_assoc();
-    if (!$cart) { http_response_code(400); echo json_encode(['error'=>'Cart not found']); exit(); }
+    $cart_id = find_cart_id($conn, $session_id);
+    if ($cart_id === null) { json_error('Cart not found'); }
 
     $items_stmt = $conn->prepare('SELECT ci.quantity, p.id, p.name, p.price, p.image_url FROM cart_items ci JOIN products p ON ci.product_id = p.id WHERE ci.cart_id = ?');
-    $items_stmt->bind_param('i', $cart['id']);
+    $items_stmt->bind_param('i', $cart_id);
     $items_stmt->execute();
     $cart_items = $items_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
-    if (!$cart_items) { http_response_code(400); echo json_encode(['error'=>'Cart is empty']); exit(); }
+    if (!$cart_items) { json_error('Cart is empty'); }
 
     $total = array_sum(array_map(fn($i) => $i['price'] * $i['quantity'], $cart_items));
 
@@ -60,9 +57,8 @@ if ($method === 'GET') {
         $item_stmt->execute();
     }
 
-    $conn->prepare('DELETE FROM cart_items WHERE cart_id = ?')->execute() || $conn->prepare('DELETE FROM cart_items WHERE cart_id = ?')->bind_param('i', $cart['id']);
     $del = $conn->prepare('DELETE FROM cart_items WHERE cart_id = ?');
-    $del->bind_param('i', $cart['id']);
+    $del->bind_param('i', $cart_id);
     $del->execute();
 
     http_response_code(201);
