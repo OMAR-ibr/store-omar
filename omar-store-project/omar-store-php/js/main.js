@@ -51,22 +51,26 @@ function badgeHtml(badge) {
   return `<span class="product-badge ${cls}">${badge}</span>`;
 }
 
+// Resolve a product's image URL, mapping remote/missing URLs to local images
+const DEFAULT_PRODUCT_IMAGE = 'images/iphone-15-pro.png';
+function resolveProductImage(p) {
+  const img = p.image_url;
+  if (img && !img.startsWith('http')) return img;
+  const name = (p.name || '').toLowerCase();
+  if (name.includes('iphone')) return 'images/iphone-15-pro.png';
+  if (name.includes('samsung')) return 'images/samsung-s24-ultra.jpg';
+  if (name.includes('macbook')) return 'images/macbook-pro.jpg';
+  if (name.includes('dell')) return 'images/dell-xps.jpg';
+  if (name.includes('sony') && name.includes('wh')) return 'images/sony-headphones.jpg';
+  if (name.includes('airpods')) return 'images/airpods-pro.jpg';
+  if (name.includes('sony') && name.includes('alpha')) return 'images/sony-camera.jpg';
+  if (name.includes('playstation') || name.includes('ps5')) return 'images/ps5.jpg';
+  return DEFAULT_PRODUCT_IMAGE;
+}
+
 // Product card
 function productCardHtml(p) {
-  // Map remote URLs to local images if available
-  let img = p.image_url;
-  if (!img || img.startsWith('http')) {
-    const name = p.name.toLowerCase();
-    if (name.includes('iphone')) img = 'images/iphone-15-pro.png';
-    else if (name.includes('samsung')) img = 'images/samsung-s24-ultra.jpg';
-    else if (name.includes('macbook')) img = 'images/macbook-pro.jpg';
-    else if (name.includes('dell')) img = 'images/dell-xps.jpg';
-    else if (name.includes('sony') && name.includes('wh')) img = 'images/sony-headphones.jpg';
-    else if (name.includes('airpods')) img = 'images/airpods-pro.jpg';
-    else if (name.includes('sony') && name.includes('alpha')) img = 'images/sony-camera.jpg';
-    else if (name.includes('playstation') || name.includes('ps5')) img = 'images/ps5.jpg';
-    else img = 'images/iphone-15-pro.png'; // Default
-  }
+  const img = resolveProductImage(p);
 
   return `
   <div class="product-card" onclick="window.location='product.html?id=${p.id}'">
@@ -159,7 +163,59 @@ function initSearch() {
   });
 }
 
+// Shared site chrome (navbar + footer) injected into placeholders on every page
+function renderNavbar() {
+  const mount = document.getElementById('site-header');
+  if (!mount) return;
+  const page = (location.pathname.split('/').pop() || 'index.html');
+  const link = (href, label) => `<a href="${href}"${page === href ? ' class="active"' : ''}>${label}</a>`;
+  mount.innerHTML = `
+  <header class="navbar">
+    <a href="index.html" class="navbar-brand">&#9889; OMAR<span>STORE</span></a>
+    <nav class="navbar-nav">
+      ${link('products.html', 'All Products')}
+      ${link('orders.html', 'Orders')}
+    </nav>
+    <div class="navbar-search">
+      <span class="search-icon">&#128269;</span>
+      <input id="nav-search" type="text" placeholder="Search products...">
+      <div id="search-dropdown" class="search-dropdown"></div>
+    </div>
+    <a href="cart.html" class="cart-btn">&#128722;<span id="cart-badge" class="cart-badge">0</span></a>
+  </header>`;
+}
+
+function renderFooter() {
+  const mount = document.getElementById('site-footer');
+  if (!mount) return;
+  const full = mount.dataset.variant === 'full';
+  mount.innerHTML = `
+  <footer>
+    ${full ? `<div class="footer-grid">
+      <div>
+        <div class="footer-brand">&#9889; OMAR STORE</div>
+        <div class="footer-desc">The premier destination for high-end electronics and the latest tech gadgets.</div>
+      </div>
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <a href="products.html">All Products</a>
+        <a href="products.html?featured=1">Featured</a>
+        <a href="orders.html">My Orders</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="#">Shipping Info</a>
+        <a href="#">Returns</a>
+        <a href="#">Contact Us</a>
+      </div>
+    </div>` : ''}
+    <div class="footer-bottom">&copy; 2025 Omar Store. All rights reserved.</div>
+  </footer>`;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  renderNavbar();
+  renderFooter();
   initSearch();
   updateCartBadge();
 });
