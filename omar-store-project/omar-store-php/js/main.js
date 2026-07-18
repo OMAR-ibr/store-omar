@@ -9,6 +9,13 @@ function getSessionId() {
   return id;
 }
 
+// Escape untrusted text before inserting into HTML to prevent XSS
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
 // API helpers
 async function apiFetch(path, options = {}) {
   const res = await fetch(`${API}/${path}`, { headers: { 'Content-Type': 'application/json' }, ...options });
@@ -48,7 +55,7 @@ function formatPrice(p) { return '$' + Number(p).toFixed(2); }
 function badgeHtml(badge) {
   if (!badge) return '';
   const cls = badge.toLowerCase() === 'sale' ? 'badge-sale' : badge.toLowerCase() === 'new' ? 'badge-new' : badge.toLowerCase().includes('stock') ? 'badge-lowstock' : 'badge-bestseller';
-  return `<span class="product-badge ${cls}">${badge}</span>`;
+  return `<span class="product-badge ${cls}">${escapeHtml(badge)}</span>`;
 }
 
 // Product card
@@ -69,15 +76,15 @@ function productCardHtml(p) {
   }
 
   return `
-  <div class="product-card" onclick="window.location='product.html?id=${p.id}'">
+  <div class="product-card" onclick="window.location='product.html?id=${encodeURIComponent(p.id)}'">
     <div class="product-card-img">
-      <img src="${img}" alt="${p.name}" loading="lazy">
+      <img src="${escapeHtml(img)}" alt="${escapeHtml(p.name)}" loading="lazy">
       ${badgeHtml(p.badge)}
     </div>
     <div class="product-card-body">
-      ${p.brand ? `<div class="product-brand">${p.brand}</div>` : ''}
-      <div class="product-name">${p.name}</div>
-      ${p.rating ? `<div class="product-rating"><span class="stars">${renderStars(p.rating)}</span>${p.rating} (${p.review_count})</div>` : ''}
+      ${p.brand ? `<div class="product-brand">${escapeHtml(p.brand)}</div>` : ''}
+      <div class="product-name">${escapeHtml(p.name)}</div>
+      ${p.rating ? `<div class="product-rating"><span class="stars">${renderStars(p.rating)}</span>${escapeHtml(p.rating)} (${escapeHtml(p.review_count)})</div>` : ''}
       <div class="product-price">
         <span class="price-current">${formatPrice(p.price)}</span>
         ${p.original_price ? `<span class="price-original">${formatPrice(p.original_price)}</span>` : ''}
@@ -135,14 +142,14 @@ function initSearch() {
         const products = await apiFetch(`products.php?search=${encodeURIComponent(q)}`);
         const top = products.slice(0, 5);
         dropdown.innerHTML = top.map(p => `
-          <div class="search-item" onclick="window.location='product.html?id=${p.id}'">
-            <img src="${p.image_url || 'https://placehold.co/40'}" alt="${p.name}">
+          <div class="search-item" onclick="window.location='product.html?id=${encodeURIComponent(p.id)}'">
+            <img src="${escapeHtml(p.image_url || 'https://placehold.co/40')}" alt="${escapeHtml(p.name)}">
             <div class="search-item-info">
-              <div class="name">${p.name}</div>
+              <div class="name">${escapeHtml(p.name)}</div>
               <div class="price">${formatPrice(p.price)}</div>
             </div>
           </div>`).join('') +
-          (top.length ? `<div class="search-all" onclick="window.location='products.html?search=${encodeURIComponent(q)}'">&#128269; See all results for "${q}"</div>` : '<div class="search-all">No products found</div>');
+          (top.length ? `<div class="search-all" onclick="window.location='products.html?search=${encodeURIComponent(q)}'">&#128269; See all results for "${escapeHtml(q)}"</div>` : '<div class="search-all">No products found</div>');
         dropdown.classList.add('show');
       } catch {}
     }, 300);

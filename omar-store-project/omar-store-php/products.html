@@ -203,7 +203,7 @@
             const cats = await apiFetch('categories.php');
             document.getElementById('category-filters').innerHTML =
                 `<div class="filter-option ${activeCategoryId === null ? 'active' : ''}" onclick="setCategory(null)">All Products</div>` +
-                cats.map(c => `<div class="filter-option ${activeCategoryId === c.id ? 'active' : ''}" onclick="setCategory(${c.id})">${c.name} <span style="color:var(--muted);font-size:12px;margin-left:auto">${c.product_count}</span></div>`).join('');
+                cats.map(c => `<div class="filter-option ${activeCategoryId === c.id ? 'active' : ''}" onclick="setCategory(${c.id})">${escapeHtml(c.name)} <span style="color:var(--muted);font-size:12px;margin-left:auto">${escapeHtml(c.product_count)}</span></div>`).join('');
         }
 
         function setCategory(id) {

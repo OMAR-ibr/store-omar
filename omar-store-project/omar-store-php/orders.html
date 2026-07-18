@@ -90,14 +90,14 @@
               <div class="order-id">Order #${o.id}</div>
               <div style="font-size:13px;color:var(--muted);margin-top:2px">${new Date(o.created_at).toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'})}</div>
             </div>
-            <span class="order-status">${o.status}</span>
+            <span class="order-status">${escapeHtml(o.status)}</span>
           </div>
           <div class="order-items-list">
             ${o.items.map(item => `
               <div class="order-item-thumb">
-                <img src="${item.image_url || 'images/iphone-15-pro.png'}" alt="${item.name}">
+                <img src="${escapeHtml(item.image_url || 'images/iphone-15-pro.png')}" alt="${escapeHtml(item.name)}">
                 <div>
-                  <div style="font-size:13px;font-weight:600">${item.name}</div>
+                  <div style="font-size:13px;font-weight:600">${escapeHtml(item.name)}</div>
                   <div style="font-size:12px;color:var(--muted)">x${item.quantity} &bull; $${parseFloat(item.price).toFixed(2)}</div>
                 </div>
               </div>`).join('')}
