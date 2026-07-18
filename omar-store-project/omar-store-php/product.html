@@ -100,15 +100,15 @@
           <a href="products.html" style="color:var(--muted);font-size:14px;display:inline-flex;align-items:center;gap:6px;margin-bottom:32px">&#8592; Back to Products</a>
           <div class="product-detail">
             <div class="product-detail-img">
-              <img src="${img}" alt="${p.name}">
+              <img src="${escapeHtml(img)}" alt="${escapeHtml(p.name)}">
             </div>
             <div class="product-detail-info">
-              ${p.brand ? `<div class="product-detail-brand">${p.brand}</div>` : ''}
-              <h1 class="product-detail-name">${p.name}</h1>
-              ${p.rating ? `<div class="product-detail-rating"><span class="stars">${renderStars(p.rating)}</span> ${p.rating} &bull; ${p.review_count} reviews</div>` : ''}
+              ${p.brand ? `<div class="product-detail-brand">${escapeHtml(p.brand)}</div>` : ''}
+              <h1 class="product-detail-name">${escapeHtml(p.name)}</h1>
+              ${p.rating ? `<div class="product-detail-rating"><span class="stars">${renderStars(p.rating)}</span> ${escapeHtml(p.rating)} &bull; ${escapeHtml(p.review_count)} reviews</div>` : ''}
               <div class="product-detail-price">${formatPrice(p.price)}</div>
               ${p.original_price ? `<div class="product-detail-original">${formatPrice(p.original_price)} <span style="color:var(--red);font-size:14px">-${discount}%</span></div>` : ''}
-              ${p.description ? `<div class="product-detail-desc">${p.description}</div>` : ''}
+              ${p.description ? `<div class="product-detail-desc">${escapeHtml(p.description)}</div>` : ''}
               <div class="stock-indicator ${p.stock > 0 ? 'in-stock' : 'out-of-stock-text'}">
                 ${p.stock > 0 ? '&#10003; In Stock (' + p.stock + ' available)' : '&#10007; Out of Stock'}
               </div>

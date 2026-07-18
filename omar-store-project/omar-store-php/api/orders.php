@@ -5,9 +5,12 @@ $method = $_SERVER['REQUEST_METHOD'];
 $input = json_decode(file_get_contents('php://input'), true) ?? [];
 
 if ($method === 'GET') {
+    // Listing/reading orders exposes customer PII (name, email, address) and must be admin-only.
+    require_admin();
     if (!empty($_GET['id'])) {
+        $order_id = intval($_GET['id']);
         $stmt = $conn->prepare('SELECT * FROM orders WHERE id = ?');
-        $stmt->bind_param('i', $_GET['id']);
+        $stmt->bind_param('i', $order_id);
         $stmt->execute();
         $order = $stmt->get_result()->fetch_assoc();
         if (!$order) { http_response_code(404); echo json_encode(['error'=>'Not found']); exit(); }
@@ -35,6 +38,13 @@ if ($method === 'GET') {
     $customer_email = $input['customer_email'] ?? '';
     $shipping_address = $input['shipping_address'] ?? '';
 
+    if (trim($customer_name) === '' || trim($shipping_address) === '' ||
+        !filter_var($customer_email, FILTER_VALIDATE_EMAIL)) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Valid customer_name, customer_email and shipping_address are required']);
+        exit();
+    }
+
     $cart_stmt = $conn->prepare('SELECT id FROM carts WHERE session_id = ?');
     $cart_stmt->bind_param('s', $session_id);
     $cart_stmt->execute();
@@ -60,7 +70,6 @@ if ($method === 'GET') {
         $item_stmt->execute();
     }
 
-    $conn->prepare('DELETE FROM cart_items WHERE cart_id = ?')->execute() || $conn->prepare('DELETE FROM cart_items WHERE cart_id = ?')->bind_param('i', $cart['id']);
     $del = $conn->prepare('DELETE FROM cart_items WHERE cart_id = ?');
     $del->bind_param('i', $cart['id']);
     $del->execute();

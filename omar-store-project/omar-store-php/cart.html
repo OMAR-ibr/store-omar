@@ -152,9 +152,9 @@
               <tr>
                 <td>
                   <div style="display:flex;align-items:center;gap:16px">
-                    <img class="cart-item-img" src="${item.image_url || 'https://placehold.co/72'}" alt="${item.name}">
+                    <img class="cart-item-img" src="${escapeHtml(item.image_url || 'https://placehold.co/72')}" alt="${escapeHtml(item.name)}">
                     <div>
-                      <div class="cart-item-name">${item.name}</div>
+                      <div class="cart-item-name">${escapeHtml(item.name)}</div>
                     </div>
                   </div>
                 </td>

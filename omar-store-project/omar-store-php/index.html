@@ -193,9 +193,9 @@
                 if (categories && categories.length > 0) {
                     document.getElementById('category-grid').innerHTML = categories.map(c => `
           <div class="category-card" onclick="window.location='products.html?category_id=${c.id}'">
-            <img src="${c.image_url || 'images/iphone-15-pro.png'}" alt="${c.name}">
-            <div class="category-name">${c.name}</div>
-            <div class="category-count">${c.product_count} products</div>
+            <img src="${escapeHtml(c.image_url || 'images/iphone-15-pro.png')}" alt="${escapeHtml(c.name)}">
+            <div class="category-name">${escapeHtml(c.name)}</div>
+            <div class="category-count">${escapeHtml(c.product_count)} products</div>
           </div>`).join('');
                 }
             } catch (e) {
